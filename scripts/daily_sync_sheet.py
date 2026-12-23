@@ -171,6 +171,12 @@ def main():
         for c_idx, val in enumerate(row_data, start=1):
             ws.cell(row=r_idx, column=c_idx, value=val)
 
+    # Ẩn các dòng đã duyệt (TRUE) trên giao diện Google Sheet cho gọn mắt; web vẫn đọc & hiển thị bình thường
+    for r_idx in range(2, ws.max_row + 1):
+        val = ws.cell(row=r_idx, column=1).value
+        is_ok = val is True or str(val or "").strip().lower() in {"true", "x", "duyet", "duyệt", "co", "có", "ok", "1", "yes"}
+        ws.row_dimensions[r_idx].hidden = is_ok
+
     wb.save(CURRENT_XLSX)
     run([
         "gdrive", "mutate", "update", SHEET_ID, CURRENT_XLSX,
