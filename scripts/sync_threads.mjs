@@ -11,9 +11,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const TOKEN = (process.env.THREADS_ACCESS_TOKEN || "").trim();
+const TOKEN = (process.env.THREADS_USER_TOKEN_V2 || process.env.THREADS_ACCESS_TOKEN || "").trim();
 if (!TOKEN) {
-  console.error("ERROR: Missing THREADS_ACCESS_TOKEN environment variable.");
+  console.error("ERROR: Missing THREADS_USER_TOKEN_V2 / THREADS_ACCESS_TOKEN environment variable.");
   process.exit(1);
 }
 
