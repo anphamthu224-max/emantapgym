@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>em an tập gym (@bemybabiboo) — Catalog Order Đồ Tập</title>
+  <meta
+    name="description"
+    content="em an tập gym (@bemybabiboo) — Nhận order có cọc đồ tập gymwear 7–14 ngày, công khai giá tham khảo. Xem trước mẫu, lưu mã yêu thích và nhắn shop qua Threads hoặc Instagram."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-mark" id="brandAvatar" aria-hidden="true">EA</div>
+      <div>
+        <h1 class="brand-title" id="brandTitle">em an tập gym</h1>
+        <p class="brand-submeta" id="brandSubmeta">@bemybabiboo · Hà Nội</p>
+        <p class="brand-tagline" id="brandTagline">
+          Nhận order (có cọc) đồ tập gymwear · 7–14 ngày tùy sản phẩm · Luôn công khai giá tham khảo
+        </p>
+      </div>
+      <nav class="social-bar" id="socialBar" aria-label="Kênh liên hệ chốt đơn"></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="notice-strip" aria-label="Lưu ý về giá tham khảo">
+        <span class="notice-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </span>
+        <span id="priceBannerText">
+          Tất cả giá trên web là giá tham khảo và có thể thay đổi nhẹ theo tỷ giá tệ hoặc thời điểm order. Cậu lưu mẫu rồi nhắn shop báo giá chuẩn nhất nha!
+        </span>
+      </section>
+    </div>
+
+    <div class="controls-wrap">
+      <div class="container">
+        <div class="controls-top">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="searchInput" class="sr-only">Tìm theo tên, màu hoặc mã mẫu</label>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Tìm tên mẫu, màu sắc, mã (vd: M01, hồng, xanh)..."
+              autocomplete="off"
+            />
+            <button id="searchClearBtn" class="search-clear" type="button" aria-label="Xóa tìm kiếm">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <label for="sortSelect" class="sr-only">Sắp xếp</label>
+          <select id="sortSelect" class="sort-select" aria-label="Sắp xếp mẫu">
+            <option value="newest">Mới nhất</option>
+            <option value="price-asc">Giá thấp → cao</option>
+            <option value="price-desc">Giá cao → thấp</option>
+          </select>
+        </div>
+
+        <div class="category-strip" id="categoryStrip" role="tablist" aria-label="Danh mục đồ tập"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="catalog-meta">
+        <span id="resultCount">Đang tải mẫu...</span>
+        <label class="avail-toggle">
+          <input type="checkbox" id="onlyAvailableToggle" />
+          <span>Chỉ xem mẫu đang nhận order</span>
+        </label>
+      </div>
+
+      <section class="catalog-grid" id="catalogGrid" aria-label="Danh sách mẫu đồ tập"></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p id="footerNote">Catalog tham khảo nhận order đồ tập · Giá có thể điều chỉnh theo tỷ giá tệ thực tế</p>
+    </div>
+  </footer>
+
+  <!-- Floating Saved Samples Button -->
+  <button id="savedFab" class="saved-fab hidden" type="button" aria-label="Mở danh sách mẫu đã lưu">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <span>Mẫu đã lưu (<span id="savedCount">0</span>)</span>
+  </button>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" style="position: relative;">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Đóng chi tiết">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="modal-gallery" id="modalGallery">
+        <img id="modalMainImg" src="" alt="" />
+        <button id="galleryPrev" class="gallery-nav gallery-nav--prev" type="button" aria-label="Ảnh trước">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button id="galleryNext" class="gallery-nav gallery-nav--next" type="button" aria-label="Ảnh tiếp theo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <div class="gallery-dots" id="galleryDots"></div>
+      </div>
+
+      <div class="modal-info">
+        <div class="modal-top-tags">
+          <span class="code-chip" id="modalCode">#M01</span>
+          <span class="cat-badge" id="modalCat">Set đồ tập</span>
+          <span class="tier-badge" id="modalTier"></span>
+          <span class="status-pill status-pill--order" id="modalStatus">Nhận order</span>
+        </div>
+
+        <h2 class="modal-title" id="modalTitle">Tên mẫu</h2>
+
+        <div class="modal-price-box">
+          <div class="modal-price-main">
+            <span class="modal-price-value" id="modalPrice">~420k</span>
+            <span class="modal-price-badge">giá tham khảo</span>
+          </div>
+          <p class="modal-price-note" id="modalPriceNote">
+            Giá tham khảo — có thể thay đổi theo tỷ giá tệ &amp; thời điểm chốt đơn.
+          </p>
+        </div>
+
+        <div class="spec-list">
+          <div class="spec-item">
+            <span class="spec-label">Màu sắc</span>
+            <span class="spec-val" id="modalColors">Hồng phấn</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Size tham khảo</span>
+            <span class="spec-val" id="modalSizes">XS · S · M · L</span>
+          </div>
+        </div>
+
+        <p class="modal-desc" id="modalDesc"></p>
+
+        <div class="modal-leadtime" id="modalLeadtime">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Order 7–14 ngày · Tư vấn chọn size theo số đo</span>
+        </div>
+
+        <a id="modalThreadsOrigin" class="threads-origin-link" href="#" target="_blank" rel="noopener noreferrer">
+          <span>Xem bài gốc trên Threads</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+
+        <div class="modal-actions">
+          <div class="action-row" id="modalChannelBtns"></div>
+          <button id="modalCopyBtn" class="btn-ghost" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy mã mẫu để gửi shop</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Samples Drawer -->
+  <div id="savedDrawer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="savedDrawerTitle">
+    <div class="drawer-dialog">
+      <div class="drawer-header">
+        <h2 id="savedDrawerTitle">Mẫu cậu đã lưu</h2>
+        <button id="savedCloseBtn" class="drawer-close-btn" type="button" aria-label="Đóng danh sách đã lưu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+      <div class="modal-actions" style="padding-top: 4px;">
+        <button id="copyAllSavedBtn" class="btn-primary" type="button">
+          Copy tất cả mã để nhắn shop (1 tin duy nhất)
+        </button>
+        <div class="action-row" id="savedChannelBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Policy & Care Guide Modal (từ bài ghim @bemybabiboo) -->
+  <div id="policyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+    <div class="drawer-dialog drawer-dialog--wide">
+      <div class="drawer-header">
+        <div>
+          <h2 id="policyTitle">Đọc nhanh trước khi order &amp; Lưu ý chất liệu</h2>
+          <p class="policy-subtitle">Tổng hợp đầy đủ từ bài ghim của em an tập gym (@bemybabiboo)</p>
+        </div>
+        <button id="policyCloseBtn" class="drawer-close-btn" type="button" aria-label="Đóng lưu ý">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="policy-scroll">
+        <div class="policy-highlight">
+          <p><strong>📍 Trước khi chốt đơn nha mấy bà:</strong></p>
+          <ul>
+            <li>Shop đi làm văn phòng nên thỉnh thoảng rep hơi chậm xíu — cậu cứ xem trước mẫu, thả tim lưu mã rồi nhắn 1 tin để shop check giá &amp; tư vấn size nhé.</li>
+            <li>Đồ shop gom toàn bộ là <strong>hàng order có cọc, về sau 7–14 ngày tùy sản phẩm (không có sẵn)</strong>.</li>
+            <li>Tất cả giá trên web là <strong>giá tham khảo</strong> (có thể đổi nhẹ theo tỷ giá tệ &amp; thời điểm order). Nhắn shop báo giá chuẩn lẻ từng món hoặc cả set.</li>
+            <li>Mấy bà cân nhắc kỹ 7 lưu ý chất liệu &amp; độ ôm bên dưới trước khi chốt đơn để mặc bền đẹp nhất nha!</li>
+          </ul>
+        </div>
+
+        <h3 class="policy-section-title">7 lưu ý quan trọng về chất liệu quần áo</h3>
+        <ol class="policy-list">
+          <li class="policy-item">
+            <strong>01 · Giặt riêng màu đậm, nhạt</strong>
+            Không ngâm hay giặt chung đồ đậm màu với đồ trắng, đồ nhạt màu vì dễ bị lem màu.
+          </li>
+          <li class="policy-item">
+            <strong>02 · Nên giặt nước ấm/mát (≤ 30°C)</strong>
+            Đồ mới nên giặt riêng, nước không quá 30°C. Không ngâm lâu để tránh ảnh hưởng chất vải.
+          </li>
+          <li class="policy-item">
+            <strong>03 · Lần đầu có thể ra màu</strong>
+            Vải đậm màu ra một ít màu ở lần giặt đầu là hiện tượng bình thường.
+          </li>
+          <li class="policy-item">
+            <strong>04 · Treo phơi khô tự nhiên</strong>
+            Phơi khô tự nhiên ở nơi thoáng gió để đồ giữ dáng.
+          </li>
+          <li class="policy-item">
+            <strong>05 · Ủi ở nhiệt độ thấp</strong>
+            Chỉnh bàn ủi về mức nhiệt thấp, không để lâu một chỗ. Nhiệt độ cao làm vải chảy, co rút, mất đàn hồi, bị bóng hoặc rách, hỏng form đồ.
+          </li>
+          <li class="policy-item">
+            <strong>06 · Màu nhạt có thể bị xuyên thấu</strong>
+            Đây là đồ mặc sát da nên các màu nhạt (như hồng, trắng) khó tránh khỏi bị lộ. Nếu ngại điều này, vui lòng cân nhắc kỹ trước khi mua.
+          </li>
+          <li class="policy-item">
+            <strong>07 · Chất liệu 90% Nylon &amp; 10% Spandex</strong>
+            Đa số sản phẩm có độ nén định hình cao, những lần mặc đầu có thể hơi ôm cơ thể. Sau vài lần giặt, vải sẽ mềm hơn và thoải mái hơn.
+          </li>
+        </ol>
+
+        <div class="care-tags" aria-label="Ký hiệu bảo quản">
+          <span class="care-tag">Giặt tay nhẹ</span>
+          <span class="care-tag">Giặt máy nước lạnh ≤ 30°C</span>
+          <span class="care-tag">Không dùng thuốc tẩy</span>
+          <span class="care-tag">Phơi nằm ngang</span>
+          <span class="care-tag">Ủi nhiệt độ thấp</span>
+          <span class="care-tag">Giặt khô được</span>
+        </div>
+      </div>
+
+      <button id="policyOkBtn" class="btn-primary" type="button">Đã đọc kỹ, xem tiếp mẫu nhé</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
