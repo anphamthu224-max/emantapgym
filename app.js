@@ -719,18 +719,35 @@
 
   async function fetchFromGoogleSheetDirect(sheetId) {
     const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json`;
-    const [prodRes, setRes] = await Promise.all([
-      fetch(`${base}&sheet=MauDoTap&_t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`${base}&sheet=CaiDat&_t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+    const ts = Date.now();
+    const [prodRes, approvedRes, setRes] = await Promise.all([
+      fetch(`${base}&sheet=MauDoTap&_t=${ts}`, { cache: "no-store" }),
+      fetch(`${base}&sheet=DaDuyet&_t=${ts}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${base}&sheet=CaiDat&_t=${ts}`, { cache: "no-store" }).catch(() => null),
     ]);
     if (!prodRes.ok) throw new Error(`Sheet HTTP ${prodRes.status}`);
+
+    const combinedRows = [];
     const prodJson = parseGvizJson(await prodRes.text());
-    const rows = (prodJson.table && prodJson.table.rows) || [];
+    combinedRows.push(...((prodJson.table && prodJson.table.rows) || []));
+
+    if (approvedRes && approvedRes.ok) {
+      try {
+        const appJson = parseGvizJson(await approvedRes.text());
+        combinedRows.push(...((appJson.table && appJson.table.rows) || []));
+      } catch {
+        // DaDuyet tab may not exist yet
+      }
+    }
 
     const items = [];
-    rows.forEach((row, idx) => {
+    const seenCodes = new Set();
+    combinedRows.forEach((row, idx) => {
       const approved = isApprovedCell(gvizCell(row, 0));
       if (!approved) return;
+
+      const code = String(gvizCell(row, 1) || `M${String(idx + 1).padStart(2, "0")}`).trim();
+      if (seenCodes.has(code)) return;
 
       const name = String(gvizCell(row, 2) || "").trim();
       const rawImgs = String(gvizCell(row, 10) || "")
@@ -739,9 +756,10 @@
         .filter(Boolean);
       if (!name && !rawImgs.length) return;
 
+      seenCodes.add(code);
       const priceRaw = String(gvizCell(row, 5) || "").trim();
       items.push({
-        code: String(gvizCell(row, 1) || `M${String(idx + 1).padStart(2, "0")}`).trim(),
+        code,
         name: name || "Mẫu đồ tập mới",
         category: String(gvizCell(row, 3) || "Set đồ tập").trim(),
         tier: String(gvizCell(row, 4) || "").trim(),

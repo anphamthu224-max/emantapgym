@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Check the live Google Sheet for unapproved (FALSE) product posts so the 23:00 daily reminder
-can notify the seller accurately without false alarms.
+Check live Google Sheet (`MauDoTap` + `DaDuyet`) for approved and pending items.
 """
 
 import datetime
@@ -9,7 +8,14 @@ import json
 import urllib.request
 
 SHEET_ID = "1O6LhB7IQQ8SQcjK4RM5uZMoD7jrj0DzU0h66fTJFJWs"
-URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:json&sheet=MauDoTap"
+
+
+def fetch_tab(tab_name):
+    url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:json&sheet={tab_name}"
+    raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+    data = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
+    return data.get("table", {}).get("rows", [])
+
 
 def cell_val(row, idx):
     cells = row.get("c") or []
@@ -34,15 +40,23 @@ def is_approved(val):
 
 def main():
     vn_today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime("%Y-%m-%d")
-    raw = urllib.request.urlopen(URL, timeout=20).read().decode("utf-8")
-    data = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
-    rows = data.get("table", {}).get("rows", [])
+    pending_rows = fetch_tab("MauDoTap")
+    try:
+        approved_tab_rows = fetch_tab("DaDuyet")
+    except Exception:
+        approved_tab_rows = []
 
     pending_today = []
     pending_older = []
-    approved_count = 0
+    approved_codes = set()
 
-    for row in rows:
+    for row in approved_tab_rows:
+        if is_approved(cell_val(row, 0)):
+            code = str(cell_val(row, 1)).strip()
+            if code:
+                approved_codes.add(code)
+
+    for row in pending_rows:
         approved = is_approved(cell_val(row, 0))
         code = str(cell_val(row, 1)).strip()
         name = str(cell_val(row, 2)).strip()
@@ -52,9 +66,8 @@ def main():
         if not code and not name:
             continue
         if approved:
-            approved_count += 1
+            approved_codes.add(code)
             continue
-        # Ignore explicitly marked non-product interaction posts
         if name.startswith("[Bài "):
             continue
 
@@ -66,7 +79,7 @@ def main():
 
     print(json.dumps({
         "vn_today": vn_today,
-        "approved_count": approved_count,
+        "approved_count": len(approved_codes),
         "pending_today_count": len(pending_today),
         "pending_today": pending_today,
         "pending_older_count": len(pending_older),
