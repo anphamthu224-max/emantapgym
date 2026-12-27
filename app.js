@@ -253,27 +253,120 @@
   ]
 };
 
+  // Keep the source rows untouched. Formatting runs after both cache and Sheet loads.
+  function shortName(name, caption, category, offers) {
+    const clean = name.replace(/#?\bM\d+\b/gi, "").replace(/\s+/g, " ").trim();
+    const s = removeAccents(caption).replace(/[^a-z0-9]+/g, " ").trim();
+    const title = removeAccents(clean);
+    const generic = !clean || /^(hang moi|mau moi|mau do tap moi|set do tap|do tap|ao tap|quan tap|collection moi)$/.test(title);
+    const chatter = /\b(may ba|cac ba|cac bac|cac chi|chi em|ce oi|cac nang|tui|minh|nha|nhe|oi|thui|gom|chot|nhan ord|xin via|len don|hot hit|sieu|cuon|sale|deal|gia|re qua|chi con|nay|day a|ve hang)\b/.test(title);
+    if (!generic && !chatter && !/\b(ao|quan|set)\b.*\b(gia|chi|con)\b/.test(title) && clean.length <= 42 && !/[!?…]|\.\.\.|\d{2,}|\dxx|\p{Extended_Pictographic}/iu.test(clean)) return clean;
+    const has = re => re.test(s);
+    const labels = offers.map(o => o.part);
+    const top = has(/\bao yem\b/) ? "Áo yếm" : has(/\bao khoac\b/) ? "Áo khoác" :
+      has(/\bbra\b/) ? "Bra tập" : has(/\bcrop ?top\b/) ? "Áo croptop" :
+      has(/\bao tre vai\b/) ? "Áo trễ vai" : has(/\bao (hai|2) day\b/) ? "Áo hai dây" :
+      has(/\bao (thun|phong)\b/) ? "Áo thun" : has(/\bao (ngan|coc) tay\b/) ? "Áo ngắn tay" :
+      has(/\bao dai tay\b/) ? "Áo dài tay" : has(/\bao\b/) || labels.includes("Áo") ? "Áo tập" : "";
+    const bottom = has(/\b(quan )?(ong )?loe\b/) ? "Quần ống loe" :
+      has(/\b(shorts?|quan dui|biker)\b/) ? "Quần đùi" :
+      has(/\bquan lung\b/) ? "Quần lửng" : has(/\bleggings?\b/) ? "Quần legging" :
+      has(/\bquan dai\b/) ? "Quần dài" : has(/\bquan\b/) || labels.includes("Quần") ? "Quần tập" : "";
+    const detail = has(/\bda (bao|beo)\b/) ? " da báo" : has(/\bho lung\b/) ? " hở lưng" :
+      has(/\bseamless\b/) ? " seamless" : has(/\bcap cao\b/) ? " cạp cao" : "";
+    if (has(/\bgiay\b/)) return has(/\b(5|nam) ngon\b/) ? "Giày tập 5 ngón" : "Giày tập";
+    if (has(/\b(jump ?suit|jump|suit|bodysuit)\b/)) {
+      const suit = has(/\bbodysuit\b/) ? "Bodysuit" : "Jumpsuit";
+      return suit + (detail || (has(/\b(hai|2) day\b/) ? " hai dây" : "")) + (top === "Áo khoác" ? " + áo khoác" : "");
+    }
+    if (top && bottom && (has(/\b(set|combo|bo do)\b/) || caption.includes("+") || labels.includes("Set") || labels.includes("Áo") && labels.includes("Quần")))
+      return "Set " + top.toLowerCase() + " + " + bottom.toLowerCase();
+    if (has(/\b(vay|dam)\b/)) return "Váy tập" + detail;
+    if (bottom || top) return (category === "Áo tập" && top ? top : bottom || top) + detail;
+    const words = clean.replace(/[^\p{L}\d ]/gu," ").trim().split(/\s+/).slice(0,6).join(" ");
+    return (!chatter && !generic && !/\d{2}|\dxx/i.test(words) && words.length > 3 && words.length <= 40 ? words : category || "Đồ tập") + detail;
+  }
+
+  function readOffers(text, inPriceCell) {
+    const src = removeAccents(text).replace(/https?:\/\/\S+/g, " ");
+    const prices = [];
+    const money = /(?<![a-z0-9])([1-9]\d{0,2}[., ]\d{3}[., ]000|[1-9]\d{0,2}[., ]000|[1-9]\d{1,3}000|[1-9]\d{0,2}xx|[1-9]\d{1,3})(?:\s*(k|nghin|ngan|canh|vnd|d|₫|🐟))?(?![a-z0-9])/gu;
+    for (const m of src.matchAll(money)) {
+      const context = src.slice(Math.max(0,m.index-65), m.index);
+      const before = context.trimEnd();
+      const after = src.slice(m.index + m[0].length).trimStart();
+      if (/^(%|kg\b|cm\b|mau\b|ngay\b|don\b|sp\b|cai\b|tuoi\b|gio\b|doi\b|san pham\b)/.test(after) ||
+          /\b(giam( them)?|bot|ship|coc|phi|voucher|tiet kiem|gia cu|gia goc|size|mua|sale off|freeship|don tu)\s*[:+-]?$/.test(before) ||
+          /\d[.,]$/.test(context) || /^[.,]\d/.test(after)) continue;
+      const digits = m[1].replace(/[., ]/g,"");
+      const approx = digits.endsWith("xx");
+      const vnd = digits.length >= 5 && !approx;
+      const n = approx ? Number(digits.replace("xx","00")) : Number(digits)/(vnd ? 1000 : 1);
+      if (!n || (m[2] && ["d","₫","vnd"].includes(m[2]) && !vnd)) continue;
+      const prefix = before.replace(/set cung mau (?:\+|va) size/, "set").replace(/(?:\s|[:=~·!]|\b(?:chi|tu|gia|con|la|only|co|khoang|tam|voi|nha|thoi)\b)+$/g,"");
+      const partMatch = prefix.match(/\b(set(?: (?:dui|lung|loe|dai))?|combo|ca bo|ao khoac|ao yem|ao|bra|quan(?: (?:dui|lung|loe|dai))?|jump(?:suit)?|khong logo|co logo|dui|dai|vay|giay)$/);
+      const part = partMatch ? ({set:"Set",combo:"Set","ca bo":"Set","set dui":"Set đùi","set lung":"Set lửng","set loe":"Set loe","set dai":"Set dài","ao khoac":"Áo khoác","ao yem":"Áo yếm",ao:"Áo",bra:"Bra",quan:"Quần","quan dui":"Quần đùi","quan lung":"Quần lửng","quan loe":"Quần loe","quan dai":"Quần dài",jump:"Jumpsuit",jumpsuit:"Jumpsuit","khong logo":"Không logo","co logo":"Có logo",dui:"Đùi",dai:"Dài",vay:"Váy",giay:"Giày"})[partMatch[1]] : "";
+      if (!inPriceCell && !part && !approx && !vnd && !m[2] && !/\b(gia|chi|con|only|tu|gia le|gia chi|dong gia)\s*[:~]?$/i.test(before)) continue;
+      if (!m[2] && !vnd && !approx && (n >= 1900 || n < 50 && !inPriceCell)) continue;
+      const modifier = /\btu\s*[:~]?$/.test(before) ? "từ " : /(~|\btam|\bkhoang)$/.test(before) ? "~" : "";
+      const price = (approx ? digits : n) + "K";
+      const label = (part ? part + " " : "") + (!part && modifier === "từ " ? "Từ " : modifier) + price;
+      if (!prices.some(o => o.part === part && o.price === price)) prices.push({part, price, label, amount:n});
+    }
+    return prices;
+  }
+
+  function autoFormat(p, raw) {
+    const name = p.name || "";
+    const desc = p.description || "";
+    const original = name.replace(/\.\.\.$/,"");
+    const caption = desc.includes(original) || name === "Mẫu đồ tập mới" ? desc : name + "\n" + desc;
+    const cell = readOffers(raw, true);
+    const fromCaption = readOffers(caption, false);
+    const labelled = fromCaption.filter(o => o.part);
+    const uniqueParts = new Set(labelled.map(o => o.part)).size === labelled.length;
+    const match = cell.length === 1 && labelled.some(o => o.price === cell[0].price && (!cell[0].part || o.part === cell[0].part));
+    let offers = cell;
+    if (!raw || /^(nhan (shop )?check gia|check gia)$/i.test(removeAccents(raw)) || match && uniqueParts && labelled.length > 1) {
+      offers = labelled.length && uniqueParts ? labelled : fromCaption.length === 1 ? fromCaption : [];
+    }
+    p.name = shortName(name, caption, p.category, offers);
+    if (offers.length > 1 && offers.every(o => !o.part) && /\d\s*k?\s*[-–—]\s*\d/i.test(raw)) {
+      p.displayPrice = offers.map(o => o.price).join("–");
+      p.offers = offers;
+      p.priceRange = true;
+    }
+    if (name !== p.name && name !== "Mẫu đồ tập mới" && !desc.includes(name.replace(/\.\.\.$/,""))) {
+      p.description = [name,desc].filter(Boolean).join("\n");
+    }
+    if (p.priceRange) return;
+    p.offers = offers;
+    p.displayPrice = offers.map(o => o.label).join(" · ") || "Hỏi giá";
+  }
+
   function prepareProduct(p) {
     const key = p.images?.[0]?.split("/").pop();
     const entry = catalogLabels[key];
     const raw = p.priceText || String(p.price || "");
-    if (entry && p.name === entry[0]) {
+    if (entry && p.name === entry[0] && raw === entry[2]) {
       p.name = entry[1];
       if (!p.description) p.description = entry[0];
+      p.displayPrice = entry[3];
+      p.offers = readOffers(p.displayPrice, true);
+    } else {
+      const original = p.name;
+      autoFormat(p, raw);
+      if (entry && original === entry[0]) p.name = entry[1];
     }
     p.category = p.category.trim();
     p.tier = (p.tier || "").replace(/^Mã cao cấp$/i, "Cao cấp");
     if (p.name === "Quần đùi da báo") p.category = "Quần tập";
     p.categories = [p.category];
+    if (/^Set /i.test(p.name)) p.categories.push("Set đồ tập");
+    if (/^(Áo |Bra )/i.test(p.name)) p.categories.push("Áo tập");
+    if (/^Quần /i.test(p.name)) p.categories.push("Quần tập");
     if (p.name === "Bra tập 39 màu") p.categories.push("Áo tập");
     if (p.name === "Áo yếm 2 lớp + quần nơ") p.categories.push("Set đồ tập");
-    p.displayPrice = entry && raw === entry[2] ? entry[3] :
-      raw.replace(/\b(\d{2,3}|\dxx)(?:000|[.,]000)?\s*[kKđ₫]?\b/gi,
-        (all, n) => n.toLowerCase() + "K" + (all.endsWith(" ") ? " " : "")) || "Hỏi giá";
-    p.offers = p.displayPrice.split(" · ").flatMap(label => {
-      const match = label.match(/(\d+|\dxx)K/i);
-      return match ? [{label, amount:Number(match[1].replace(/xx/i,"00"))}] : [];
-    });
     return p;
   }
 
@@ -292,7 +385,7 @@
   }
   function cardPrice(p) {
     const offers = matchingOffers(p);
-    if (!offers.length) return formatPrice(p);
+    if (!offers.length || p.priceRange) return formatPrice(p);
     if (p.offers.length === 1) return offers[0].label;
     if (offers.length === 1) return offers[0].label;
     const sets = offers.filter(o => o.label.startsWith("Set"));
