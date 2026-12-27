@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const js = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8");
 const caption = "Mấy bà ơi con áo yếm này tôn vai cực, áo 199, quần 259, cả set chỉ 399 nha.";
 const row = (ok, name, price, desc) => ({
-  c: [ok, "", name, "Set đồ tập", "", price, "Nhận order", "", "", desc, "https://example.org/photo.jpg"].map(v=>({v}))
+  c: [ok, "", name, "Set đồ tập", "", price, "Nhận order", "", "", desc, "https://example.org/photo.jpg","https://www.threads.com/@shop/post/example"].map(v=>({v}))
 });
 const sheets = {
   MauDoTap: [row(false,"Mẫu chưa duyệt","149k",""),row(true,caption.slice(0,72),"",caption)],
@@ -21,8 +21,8 @@ const sandbox = {
 };
 const end = js.lastIndexOf("  applyBranding();");
 assert(end > 0);
-vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice});})();", sandbox);
-const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice} = sandbox.window;
+vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText});})();", sandbox);
+const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText} = sandbox.window;
 const labels = Object.entries(catalogLabels);
 for (const [key,[name,title,priceText,price]] of labels) {
   const p = prepareProduct({name,priceText,images:[key],category:"Set đồ tập"});
@@ -30,22 +30,48 @@ for (const [key,[name,title,priceText,price]] of labels) {
   assert.equal(p.displayPrice,price);
   assert.equal(p.offers.map(o=>o.label).join(" · ") || "Hỏi giá", price);
 }
+const manual = 'Mấy bà ơi áo "Body" & quần tập dài 2027 siêu xinh <3';
+const exact = "Set 399K · Áo 199K";
+for (const [key,[name,title,priceText,price]] of labels) {
+  const source = {name,priceText,images:[key],category:"Set đồ tập",description:caption};
+  for (const changes of [{name:manual},{priceText:exact},{name:manual,priceText:exact}]) {
+    const p = prepareProduct({...source,...changes});
+    assert.equal(p.name,changes.name || title);
+    assert.equal(p.displayPrice,changes.priceText || price);
+    assert.equal(p.description,caption);
+    if (changes.priceText) {
+      state.band="0-200";
+      assert.equal(cardPrice(p),exact);
+      state.band="";
+    }
+  }
+}
+const edited = prepareProduct({name:manual,priceText:"Nhắn check giá",description:caption,category:"Set đồ tập",threadsUrl:"https://www.threads.com/@shop/post/example"});
+assert.equal(edited.name,manual);
+assert.equal(edited.displayPrice,"Nhắn check giá");
+assert.equal(edited.offers.length,0);
+assert.equal(escapeText('A < B & "C"'),'A &lt; B &amp; &quot;C&quot;');
+const csv = 'Duyệt,B,C,D,E,F,G,H,I,J,K\r\nTRUE,,"Áo ""A"", cỡ S",,,269,,,,"một\nhai",photo';
+const [{c}] = sheetRows(csv);
+assert.equal(c[2].v,'Áo "A", cỡ S');
+assert.equal(c[5].v,"269");
+assert.equal(c[9].v,"một\nhai");
 const cases = [
-  ["Mẫu đồ tập mới","","giày 5 ngón size 36-41, 540.000đ","540K","Giày tập 5 ngón"],
-  ["Mẫu đồ tập mới","","Quần đùi da báo 179K, đơn từ 500k freeship","179K","Quần đùi da báo"],
-  ["Áo yếm","199K","Áo 199K, quần 259K, set 399K","Áo 199K · Quần 259K · Set 399K"],
-  ["Set Noel","Set 529k (Áo 299k · Quần 309k)","","Set 529K · Áo 299K · Quần 309K"],
-  ["Bra","139","Giá 169k","139K"],
-  ["Quần","279k (mua 2sp giảm 10k/sp)","","279K"],
-  ["Áo","199-259k","","199K–259K"],
-  ["Áo","từ 2xx","","Từ 2xxK"],
-  ["Áo","1.299.000 đ","","1299K"],
-  ["Áo","269.000 VNĐ","","269K"],
+  ["","","giày 5 ngón size 36-41, 540.000đ","540K","Giày tập 5 ngón"],
+  ["","","Quần đùi da báo 179K, đơn từ 500k freeship","179K","Quần đùi da báo"],
+  ["Áo yếm","199K","Áo 199K, quần 259K, set 399K","199K"],
+  ["Set Noel","","Set 529k (Áo 299k · Quần 309k)","Set 529K · Áo 299K · Quần 309K"],
+  ["Bra","139","Giá 169k","139"],
+  ["Quần","","279k (mua 2sp giảm 10k/sp)","279K"],
+  ["Áo","199-259k","","199-259k"],
+  ["Áo","","từ 2xx","Từ 2xxK"],
+  ["Áo","","1.299.000 đ","1299K"],
+  ["Áo","","269.000 VNĐ","269K"],
   ["Bra","","7-14 ngày, 50kg, 39 màu, giảm 20K, phí ship 30k","Hỏi giá"],
   ["Quần","","Mua 2 giảm 10K, size 36-41","Hỏi giá"],
   ["Set","Hỏi giá","Áo 139k","Hỏi giá"],
-  ["Áo","389","Áo 199K, quần 259K, set 399K","389K"],
-  ["Set","jump: 529 / áo khoác: 329\ncả set cùng màu + size: only 779","","Jumpsuit 529K · Áo khoác 329K · Set 779K"]
+  ["Áo","389","Áo 199K, quần 259K, set 399K","389"],
+  ["Set","","jump: 529 / áo khoác: 329\ncả set cùng màu + size: only 779","Jumpsuit 529K · Áo khoác 329K · Set 779K"]
 ];
 for(const [name,priceText,description,price,title] of cases){
   const p = prepareProduct({name,priceText,description,category:"Set đồ tập"});
@@ -58,7 +84,7 @@ for(const [name,priceText,description,price,title] of cases){
   assert.equal(items.length,2);
   assert.equal(items[0].name,"Set áo yếm + quần tập");
   assert.equal(items[0].description,caption);
-  assert.equal(items[1].displayPrice,"269K");
+  assert.equal(items[1].displayPrice,"269000");
   for(const [band,expected] of [["0-200","Áo 199K"],["200-300","Quần 259K"],["300-400","Set 399K"],["400-Infinity",undefined]]){
     state.band=band;
     const results=getFilteredProducts();

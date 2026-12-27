@@ -1368,3 +1368,8 @@ a {
 }
 .shop-location svg { color:var(--blush-deep) }
 @media(max-width:639px){.shop-location {justify-content:center}}
+.card-title,.saved-item-title,.modal-title,.card-price,.saved-item-meta,.modal-price-value {
+  overflow-wrap:anywhere;
+  white-space:pre-line;
+}
+.card-title,.saved-item-title {display:block;overflow:visible;-webkit-line-clamp:unset}

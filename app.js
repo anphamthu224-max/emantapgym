@@ -316,47 +316,51 @@
     return prices;
   }
 
-  function autoFormat(p, raw) {
-    const name = p.name || "";
-    const desc = p.description || "";
-    const original = name.replace(/\.\.\.$/,"");
-    const caption = desc.includes(original) || name === "Mẫu đồ tập mới" ? desc : name + "\n" + desc;
-    const cell = readOffers(raw, true);
-    const fromCaption = readOffers(caption, false);
-    const labelled = fromCaption.filter(o => o.part);
-    const uniqueParts = new Set(labelled.map(o => o.part)).size === labelled.length;
-    const match = cell.length === 1 && labelled.some(o => o.price === cell[0].price && (!cell[0].part || o.part === cell[0].part));
-    let offers = cell;
-    if (!raw || /^(nhan (shop )?check gia|check gia)$/i.test(removeAccents(raw)) || match && uniqueParts && labelled.length > 1) {
-      offers = labelled.length && uniqueParts ? labelled : fromCaption.length === 1 ? fromCaption : [];
-    }
-    p.name = shortName(name, caption, p.category, offers);
-    if (offers.length > 1 && offers.every(o => !o.part) && /\d\s*k?\s*[-–—]\s*\d/i.test(raw)) {
-      p.displayPrice = offers.map(o => o.price).join("–");
-      p.offers = offers;
-      p.priceRange = true;
-    }
-    if (name !== p.name && name !== "Mẫu đồ tập mới" && !desc.includes(name.replace(/\.\.\.$/,""))) {
-      p.description = [name,desc].filter(Boolean).join("\n");
-    }
-    if (p.priceRange) return;
-    p.offers = offers;
-    p.displayPrice = offers.map(o => o.label).join(" · ") || "Hỏi giá";
+  // Both importers copy the first caption line to C, with different truncation.
+  function importedTitle(p) {
+    const text = p.description || "";
+    if (!p.threadsUrl || !text) return false;
+    const first = text.split(/\r?\n/)[0].slice(0,72).trim();
+    const line = text.split(/\r?\n/).map(s => s.replace(/^[📍🫶❤️‼️🔥✨🦥]+/u,"").trim())
+      .find(s => s.length >= 6) || "";
+    return p.name === first || p.name === (line.length > 74 ? line.slice(0,71).trim() + "..." : line);
+  }
+
+  function escapeText(value) {
+    return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;")
+      .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
   }
 
   function prepareProduct(p) {
     const key = p.images?.[0]?.split("/").pop();
-    const entry = catalogLabels[key];
-    const raw = p.priceText || String(p.price || "");
-    if (entry && p.name === entry[0] && raw === entry[2]) {
-      p.name = entry[1];
-      if (!p.description) p.description = entry[0];
-      p.displayPrice = entry[3];
+    const entry = Object.hasOwn(catalogLabels, key) ? catalogLabels[key] : null;
+    const raw = String(p.priceText ?? p.price ?? "").trim();
+    const name = (p.name || "").trim();
+    const caption = p.description || "";
+    // Never recompute one override just because the other field changed.
+    const originalName = entry && name === entry[0];
+    const originalPrice = entry && raw === entry[2];
+    const generated = !entry && importedTitle(p);
+    const inferName = !name || generated;
+    p.manualPrice = Boolean(raw && !originalPrice);
+    if (originalPrice || p.manualPrice) {
+      p.displayPrice = originalPrice ? entry[3] : raw;
       p.offers = readOffers(p.displayPrice, true);
     } else {
-      const original = p.name;
-      autoFormat(p, raw);
-      if (entry && original === entry[0]) p.name = entry[1];
+      // Only a blank price permits deriving prices from the description.
+      const detected = readOffers(caption || name, false);
+      const labelled = detected.filter(o => o.part);
+      const unique = new Set(labelled.map(o => o.part)).size === labelled.length;
+      p.offers = labelled.length && unique ? labelled : detected.length === 1 ? detected : [];
+      p.displayPrice = p.offers.map(o => o.label).join(" · ") || "Hỏi giá";
+    }
+    if (originalName) {
+      p.name = entry[1];
+      if (!caption) p.description = name;
+    } else if (inferName) {
+      p.name = shortName(generated ? name : "", caption || name, p.category, readOffers(caption || name, false));
+    } else {
+      p.name = name;
     }
     p.category = p.category.trim();
     p.tier = (p.tier || "").replace(/^Mã cao cấp$/i, "Cao cấp");
@@ -385,7 +389,7 @@
   }
   function cardPrice(p) {
     const offers = matchingOffers(p);
-    if (!offers.length || p.priceRange) return formatPrice(p);
+    if (p.manualPrice || !offers.length) return formatPrice(p);
     if (p.offers.length === 1) return offers[0].label;
     if (offers.length === 1) return offers[0].label;
     const sets = offers.filter(o => o.label.startsWith("Set"));
@@ -685,9 +689,9 @@
         const imgs = Array.isArray(item.images) && item.images.length ? item.images : [];
         const thumb = imgs[0] || "";
         return `
-        <article class="product-card" data-code="${item.code}" tabindex="0" aria-label="${item.name}">
+        <article class="product-card" data-code="${item.code}" tabindex="0" aria-label="${escapeText(item.name)}">
           <div class="card-media">
-            <img src="${thumb}" alt="${item.name}" loading="lazy" />
+            <img src="${thumb}" alt="${escapeText(item.name)}" loading="lazy" />
             <button
               type="button"
               class="card-save-btn ${saved ? "saved" : ""}"
@@ -709,10 +713,10 @@
               <span class="card-cat">${item.category || "Đồ tập"}</span>
               ${item.tier ? `<span class="card-tier">${item.tier}</span>` : ""}
             </div>
-            <h3 class="card-title">${item.name}</h3>
+            <h3 class="card-title">${escapeText(item.name)}</h3>
             ${item.colors ? `<div class="card-colors">${item.colors}</div>` : ""}
             <div class="card-price-row">
-              <span class="card-price">${cardPrice(item)}</span>
+              <span class="card-price">${escapeText(cardPrice(item))}</span>
 
             </div>
           </div>
@@ -783,10 +787,10 @@
       .map(
         (item) => `
       <div class="saved-item">
-        <img src="${(item.images && item.images[0]) || ""}" alt="${item.name}" />
+        <img src="${(item.images && item.images[0]) || ""}" alt="${escapeText(item.name)}" />
         <div class="saved-item-info">
-          <div class="saved-item-title">${item.name}</div>
-          <div class="saved-item-meta">${formatPrice(item)} (tham khảo)</div>
+          <div class="saved-item-title">${escapeText(item.name)}</div>
+          <div class="saved-item-meta">${escapeText(formatPrice(item))} (tham khảo)</div>
         </div>
         <button type="button" class="saved-remove" data-remove="${item.code}" aria-label="Xóa khỏi danh sách">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -845,9 +849,9 @@
   }
 
   // Product Detail Modal
-  function openProductModal(item) {
+  function openProductModal(item, index = 0) {
     state.activeProduct = item;
-    state.galleryIdx = 0;
+    state.galleryIdx = index;
 
     document.getElementById("modalCat").textContent = item.category || "Đồ tập";
     const tierEl = document.getElementById("modalTier");
@@ -857,7 +861,7 @@
     statusEl.className = `status-pill ${statusClass(item.status)}`;
 
     document.getElementById("modalTitle").textContent = item.name;
-    document.getElementById("modalPrice").textContent = formatPrice(item).replaceAll(" · ", "\n");
+    document.getElementById("modalPrice").textContent = item.manualPrice ? item.displayPrice : formatPrice(item).replaceAll(" · ", "\n");
     document.getElementById("modalColors").textContent = item.colors || "Nhắn shop xem bảng màu";
     document.getElementById("modalSizes").textContent = item.sizes || "XS · S · M · L";
     document.getElementById("modalDesc").textContent =
@@ -880,6 +884,7 @@
   }
 
   function closeProductModal() {
+    state.activeProduct = null;
     document.getElementById("productModal").classList.remove("open");
     document.body.style.overflow = "";
     if (location.hash) {
@@ -982,29 +987,53 @@
       : cell.v;
   }
 
-  async function fetchFromGoogleSheetDirect(sheetId) {
-    const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json`;
-    const ts = Date.now();
-    const [prodRes, approvedRes, setRes] = await Promise.all([
-      fetch(`${base}&sheet=MauDoTap&_t=${ts}`, { cache: "no-store" }),
-      fetch(`${base}&sheet=DaDuyet&_t=${ts}`, { cache: "no-store" }).catch(() => null),
-      fetch(`${base}&sheet=CaiDat&_t=${ts}`, { cache: "no-store" }).catch(() => null),
-    ]);
-    if (!prodRes.ok) throw new Error(`Sheet HTTP ${prodRes.status}`);
-
-    const combinedRows = [];
-    const prodJson = parseGvizJson(await prodRes.text());
-    combinedRows.push(...((prodJson.table && prodJson.table.rows) || []));
-
-    if (approvedRes && approvedRes.ok) {
-      try {
-        const appJson = parseGvizJson(await approvedRes.text());
-        combinedRows.push(...((appJson.table && appJson.table.rows) || []));
-      } catch {
-        // DaDuyet tab may not exist yet
-      }
+  // CSV preserves mixed numeric/text cells that the visualization API can return as null.
+  function sheetRows(csv) {
+    const rows = [];
+    let row = [], field = "", quoted = false;
+    for (let i = 0; i < csv.length; i++) {
+      const c = csv[i];
+      if (c === '"') {
+        if (quoted && csv[i+1] === '"') { field += '"'; i++; }
+        else quoted = !quoted;
+      } else if (!quoted && (c === "," || c === "\n" || c === "\r")) {
+        row.push({v:field});
+        field = "";
+        if (c !== ",") {
+          if (c === "\r" && csv[i+1] === "\n") i++;
+          rows.push({c:row});
+          row = [];
+        }
+      } else field += c;
     }
+    if (row.length || field) rows.push({c:[...row,{v:field}]});
+    if (quoted || !rows[0] || rows[0].c.length < 11 || !/duyet/.test(removeAccents(rows[0].c[0].v))) {
+      throw new Error("Unexpected Sheet headers");
+    }
+    return rows.slice(1);
+  }
 
+  async function fetchFromGoogleSheetDirect(sheetId) {
+    const root = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(sheetId);
+    const base = root + "/gviz/tq?tqx=out:json";
+    const ts = Date.now();
+    async function readTab(tab, gid) {
+      if (sheetId === "1O6LhB7IQQ8SQcjK4RM5uZMoD7jrj0DzU0h66fTJFJWs") {
+        try {
+          const res = await fetch(root + "/export?format=csv&gid=" + gid + "&_t=" + ts, {cache:"no-store"});
+          if (res.ok) return sheetRows(await res.text());
+        } catch { /* use named tab if CSV export is unavailable */ }
+      }
+      const res = await fetch(base + "&sheet=" + tab + "&_t=" + ts, {cache:"no-store"});
+      if (!res.ok) throw new Error("Sheet HTTP " + res.status);
+      return parseGvizJson(await res.text()).table.rows;
+    }
+    const [pending, approved, setRes] = await Promise.all([
+      readTab("MauDoTap",328084498),
+      readTab("DaDuyet",2024196107),
+      fetch(base + "&sheet=CaiDat&_t=" + ts, {cache:"no-store"}).catch(() => null)
+    ]);
+    const combinedRows = pending.concat(approved);
     const items = [];
     const seenCodes = new Set();
     combinedRows.forEach((row, idx) => {
@@ -1022,10 +1051,10 @@
       if (!name && !rawImgs.length) return;
 
       seenCodes.add(code);
-      const priceRaw = String(gvizCell(row, 5) || "").trim();
+      const priceRaw = String(gvizCell(row, 5) ?? "").trim();
       items.push({
         code,
-        name: name || "Mẫu đồ tập mới",
+        name,
         category: String(gvizCell(row, 3) || "Set đồ tập").trim(),
         tier: String(gvizCell(row, 4) || "").trim(),
         price: parsePriceNumber(priceRaw),
@@ -1069,7 +1098,7 @@
 
     // Try cached data first for instant paint
     try {
-      const cached = JSON.parse(localStorage.getItem("emantapgym_catalog_cache") || "null");
+      const cached = JSON.parse(localStorage.getItem("emantapgym_catalog_cache_v2") || "null");
       if (cached && Array.isArray(cached.items) && cached.items.length) {
         state.products = cached.items;
         if (cached.settings) applyBranding(cached.settings);
@@ -1090,11 +1119,11 @@
         const rawItems = Array.isArray(data) ? data : data.items || [];
         normalized = rawItems.map((row, idx) => ({
           code: String(row.code || `M${String(idx + 1).padStart(2, "0")}`).trim(),
-          name: String(row.name || "Mẫu đồ tập mới").trim(),
+          name: String(row.name ?? "").trim(),
           category: String(row.category || "Set đồ tập").trim(),
           tier: String(row.tier || "").trim(),
           price: parsePriceNumber(row.price),
-          priceText: String(row.priceText || row.price || "").trim(),
+          priceText: String(row.priceText ?? row.price ?? "").trim(),
           status: String(row.status || "Nhận order").trim(),
           colors: String(row.colors || "").trim(),
           sizes: String(row.sizes || "XS · S · M · L").trim(),
@@ -1118,7 +1147,7 @@
       state.products = normalized;
       if (settings && Object.keys(settings).length) applyBranding(settings);
       try { localStorage.setItem(
-        "emantapgym_catalog_cache",
+        "emantapgym_catalog_cache_v2",
         JSON.stringify({ items: normalized, settings })
       ); } catch {}
       onProductsReady();
@@ -1136,6 +1165,15 @@
     renderCategories();
     renderGrid();
     updateSavedFab();
+
+    // An open detail or saved list may still be showing the cached row.
+    if (state.activeProduct) {
+      const updated = state.products.find(p => p.code === state.activeProduct.code &&
+        p.images?.[0] === state.activeProduct.images?.[0]);
+      if (updated) openProductModal(updated, state.galleryIdx);
+      else closeProductModal();
+    }
+    if (document.getElementById("savedDrawer").classList.contains("open")) renderSavedDrawer();
 
     // Open product directly if URL has #M01 hash
     const hashCode = location.hash.replace(/^#/, "").trim();
