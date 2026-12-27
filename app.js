@@ -382,6 +382,63 @@
   }
 
   function formatPrice(p) { return p.displayPrice || "Hỏi giá"; }
+  // Sort only the detail view. Move each label and its conditions with the amount.
+  function orderSetLines(text) {
+    const parts = text.split(/\r?\n/).flatMap(line => {
+      const split = line.split(/\s*(?:[·;|]|[,/](?=\s*\p{L})|\s+[-–]\s+)\s*/u);
+      return split.length > 1 && split.every(part => amountOf(part) !== null) ? split : [line];
+    });
+    function amountOf(line) {
+      const normalized = removeAccents(line.trim());
+      if (!/^(?:[^a-z0-9]*)(?:(?:gia |le |ca |gia le )?(?:ao|quan|set|combo|bra|jump(?:suit)?|bo|vay|giay|dui|dai|khong logo|co logo)\b|len deal .*?\bset\b)/.test(normalized)) return null;
+      const offers = readOffers(line, true);
+      return offers.length === 1 ? offers[0].amount : null;
+    }
+    let sorted = false;
+    for (let i=0; i<parts.length;) {
+      if (amountOf(parts[i]) === null) { i++; continue; }
+      let j=i+1;
+      while (j<parts.length && amountOf(parts[j]) !== null) j++;
+      if (j-i>1) {
+        const group = parts.slice(i,j).sort((a,b)=>amountOf(a)-amountOf(b));
+        parts.splice(i,group.length,...group);
+        sorted=true;
+      }
+      i=j;
+    }
+    return sorted ? parts.join("\n") : text;
+  }
+
+  function setDetails(item) {
+    const price = formatPrice(item);
+    const description = item.description || "";
+    const normal = item.manualPrice ? price : price.replaceAll(" · ", "\n");
+    if (!item.categories.includes("Set đồ tập") && !item.offers.some(o=>o.part.startsWith("Set"))) {
+      return {price:normal,description};
+    }
+    // Keep free-form prices intact unless the separate items can be identified.
+    const grouped = price.match(/^([^()\n]+?\d[kK]?)\s*\(([^()]+)\)$/);
+    const expanded = grouped && readOffers(grouped[2],true).length > 0
+      ? grouped[1]+"\n"+grouped[2] : normal;
+    const reordered = orderSetLines(expanded);
+    let detailPrice = reordered === expanded ? normal : reordered;
+    if (!item.manualPrice && item.offers.length > 1 && item.offers.every(o=>o.part)) {
+      detailPrice = [...item.offers].sort((a,b)=>a.amount-b.amount).map(o=>o.label).join("\n");
+    }
+    // A rounded legacy set price may have a matching itemized breakdown in the caption.
+    const ordered = orderSetLines(description);
+    if (!item.manualPrice && /^Set \dxxK$/i.test(price)) {
+      const lines = ordered.split("\n").map(l=>l.trim()).filter(Boolean);
+      const breakdown = lines.filter(l=>/^(?:áo |quần |cả set |set )[^\d]*\d{3}k$/i.test(l));
+      const totals = breakdown.filter(l=>/^(?:cả )?set /i.test(l));
+      if (totals.length===1 && breakdown.length>1 && totals[0].match(/\d/)[0]===price.match(/\d/)[0]) {
+        detailPrice = breakdown.sort((a,b)=>parsePriceNumber(a)-parsePriceNumber(b))
+          .map(l=>l[0].toUpperCase()+l.slice(1,-1)+"K").join("\n");
+      }
+    }
+    return {price:detailPrice,description:ordered};
+  }
+
   function matchingOffers(p) {
     if (!state.band) return p.offers;
     const [low, high] = state.band.split("-").map(Number);
@@ -861,11 +918,12 @@
     statusEl.className = `status-pill ${statusClass(item.status)}`;
 
     document.getElementById("modalTitle").textContent = item.name;
-    document.getElementById("modalPrice").textContent = item.manualPrice ? item.displayPrice : formatPrice(item).replaceAll(" · ", "\n");
+    const details = setDetails(item);
+    document.getElementById("modalPrice").textContent = details.price;
     document.getElementById("modalColors").textContent = item.colors || "Nhắn shop xem bảng màu";
     document.getElementById("modalSizes").textContent = item.sizes || "XS · S · M · L";
     document.getElementById("modalDesc").textContent =
-      item.description || "Nhắn tin cho shop để được gửi thêm ảnh thật và tư vấn size chuẩn form nhé.";
+      details.description || "Nhắn tin cho shop để được gửi thêm ảnh thật và tư vấn size chuẩn form nhé.";
 
     const originLink = document.getElementById("modalThreadsOrigin");
     if (item.threadsUrl) {

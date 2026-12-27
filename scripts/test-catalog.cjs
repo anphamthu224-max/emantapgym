@@ -21,8 +21,8 @@ const sandbox = {
 };
 const end = js.lastIndexOf("  applyBranding();");
 assert(end > 0);
-vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText});})();", sandbox);
-const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText} = sandbox.window;
+vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText,setDetails});})();", sandbox);
+const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText,setDetails} = sandbox.window;
 const labels = Object.entries(catalogLabels);
 for (const [key,[name,title,priceText,price]] of labels) {
   const p = prepareProduct({name,priceText,images:[key],category:"Set đồ tập"});
@@ -92,3 +92,11 @@ for(const [name,priceText,description,price,title] of cases){
   }
   console.log("OK",labels.length,"existing items,",cases.length,"new examples, both Sheet tabs, approval, 4 filters");
 })().catch(err=>{console.error(err);process.exitCode=1});
+
+const example = prepareProduct({name:"Set mùa hè",category:"Set đồ tập",priceText:"Set 309k (Áo 199k · Quần 180k)",description:"Set 309K\nÁo 199K\nQuần 180K\nGiảm 10K khi mua 2 set"});
+const preview = setDetails(example);
+assert.equal(preview.price, "Quần 180k\nÁo 199k\nSet 309k");
+assert.equal(preview.description, "Quần 180K\nÁo 199K\nSet 309K\nGiảm 10K khi mua 2 set");
+assert.equal(cardPrice(example), "Set 309k (Áo 199k · Quần 180k)");
+assert.equal(setDetails({...example,categories:["Áo tập"],offers:[]}).description,example.description);
+assert.equal(setDetails({...example,displayPrice:"Hỏi shop để chọn set"}).price,"Hỏi shop để chọn set");
