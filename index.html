@@ -6,7 +6,7 @@
   <title>em an tập gym (@bemybabiboo) — Catalog Order Đồ Tập</title>
   <meta
     name="description"
-    content="em an tập gym (@bemybabiboo) — Nhận order có cọc đồ tập gymwear 7–14 ngày, công khai giá tham khảo. Xem trước mẫu, lưu mã yêu thích và nhắn shop qua Threads hoặc Instagram."
+    content="em an tập gym (@bemybabiboo) — Nhận order có cọc đồ tập gymwear 7–14 ngày, công khai giá tham khảo. Xem trước mẫu, lưu mẫu yêu thích và nhắn shop qua Threads hoặc Instagram."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,12 +55,12 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <label for="searchInput" class="sr-only">Tìm theo tên, màu hoặc mã mẫu</label>
+            <label for="searchInput" class="sr-only">Tìm theo tên hoặc màu</label>
             <input
               id="searchInput"
               class="search-input"
               type="search"
-              placeholder="Tìm tên mẫu, màu sắc, mã (vd: M01, hồng, xanh)..."
+              placeholder="Tìm mẫu, màu…"
               autocomplete="off"
             />
             <button id="searchClearBtn" class="search-clear" type="button" aria-label="Xóa tìm kiếm">
@@ -85,10 +85,17 @@
 
     <div class="container">
       <div class="catalog-meta">
+        <select id="priceBand" class="sort-select" aria-label="Khoảng giá">
+          <option value="">Mọi mức giá</option>
+          <option value="0-200">Dưới 200K</option>
+          <option value="200-300">200–299K</option>
+          <option value="300-400">300–399K</option>
+          <option value="400-Infinity">Từ 400K</option>
+        </select>
         <span id="resultCount">Đang tải mẫu...</span>
         <label class="avail-toggle">
           <input type="checkbox" id="onlyAvailableToggle" />
-          <span>Chỉ xem mẫu đang nhận order</span>
+          <span>Đang nhận order</span>
         </label>
       </div>
 
@@ -137,7 +144,7 @@
 
       <div class="modal-info">
         <div class="modal-top-tags">
-          <span class="code-chip" id="modalCode">#M01</span>
+
           <span class="cat-badge" id="modalCat">Set đồ tập</span>
           <span class="tier-badge" id="modalTier"></span>
           <span class="status-pill status-pill--order" id="modalStatus">Nhận order</span>
@@ -192,7 +199,7 @@
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <span>Copy mã mẫu để gửi shop</span>
+            <span>Sao chép tin hỏi mẫu này</span>
           </button>
         </div>
       </div>
@@ -214,7 +221,7 @@
       <div class="saved-list" id="savedList"></div>
       <div class="modal-actions" style="padding-top: 4px;">
         <button id="copyAllSavedBtn" class="btn-primary" type="button">
-          Copy tất cả mã để nhắn shop (1 tin duy nhất)
+          Sao chép tin hỏi tất cả mẫu
         </button>
         <div class="action-row" id="savedChannelBtns"></div>
       </div>
@@ -241,7 +248,7 @@
         <div class="policy-highlight">
           <p><strong>📍 Trước khi chốt đơn nha mấy bà:</strong></p>
           <ul>
-            <li>Shop đi làm văn phòng nên thỉnh thoảng rep hơi chậm xíu — cậu cứ xem trước mẫu, thả tim lưu mã rồi nhắn 1 tin để shop check giá &amp; tư vấn size nhé.</li>
+            <li>Shop đi làm văn phòng nên thỉnh thoảng rep hơi chậm xíu — cậu cứ xem trước mẫu, thả tim lưu mẫu rồi nhắn 1 tin để shop check giá &amp; tư vấn size nhé.</li>
             <li>Đồ shop gom toàn bộ là <strong>hàng order có cọc, về sau 7–14 ngày tùy sản phẩm (không có sẵn)</strong>.</li>
             <li>Tất cả giá trên web là <strong>giá tham khảo</strong> (có thể đổi nhẹ theo tỷ giá tệ &amp; thời điểm order). Nhắn shop báo giá chuẩn lẻ từng món hoặc cả set.</li>
             <li>Mấy bà cân nhắc kỹ 7 lưu ý chất liệu &amp; độ ôm bên dưới trước khi chốt đơn để mặc bền đẹp nhất nha!</li>

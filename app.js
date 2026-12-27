@@ -124,25 +124,188 @@
       .toLowerCase();
   }
 
-  function formatPrice(item) {
-    if (item.priceText) return item.priceText;
-    const num = Number(item.price);
-    if (!Number.isFinite(num) || num <= 0) return "Nhắn check giá";
-    if (num >= 1000) {
-      return `~${Math.round(num / 1000)}k`;
+  const catalogLabels = {
+  "18AZOSm7LxCRY634BgzwFKUnKmpyCgDor=w1200": [
+    "mấy hôm lười suy nghĩ mặc gì đi tập/ra ngoài cứ quất nguyên combo jump + á",
+    "Jumpsuit dài + áo khoác",
+    "jump: 529 / áo khoác: 329\ncả set cùng màu + size: only 779",
+    "Set 779K · Jumpsuit 529K · Áo khoác 329K"
+  ],
+  "1pcSzKASAITJ4mPJZRre_qZ675_P_LeI3=w1200": [
+    "ai bảo quần họa tiết khó mặc chứ nhìn con da báo này mê chữ ê kéo dài luôn",
+    "Quần tập da báo",
+    "269k",
+    "269K"
+  ],
+  "137kEureWB6DX3_SDeJIqwxqYuuGzZ32f=w1200": [
+    "xin vía 1000 đơn từ Threads ❤️",
+    "Bra tập 39 màu",
+    "139k",
+    "139K"
+  ],
+  "15afWUmbrBhNxU9ls3xCfbf01bcpAiU_M=w1200": [
+    "vẫn cứ ồn ào con mã này lên vì vừa rẻ vừa chất lượng 🫶",
+    "Đồ tập hở lưng ôm dáng",
+    "389k",
+    "389K"
+  ],
+  "1f6aIRaS7iXFuYa7PTrnSNIc0OoxF-pxG=w1200": [
+    "làm tí da beo da bủng gì ko các tyeu oi",
+    "Quần đùi da báo",
+    "179k",
+    "179K"
+  ],
+  "10CVQwtivbUoLUjaLe8YM2UtGbTmiplms=w1200": [
+    "lên tiếp cho mấy bà mã áo yếm ôm gọn, tôn vai lưng siêu đỉnh đây ạ.",
+    "Áo yếm ôm dáng",
+    "230k",
+    "230K"
+  ],
+  "18513430972129475_1.jpg": [
+    "Set áo yếm 2 lớp + quần nơ",
+    "Áo yếm 2 lớp + quần nơ",
+    "từ 2xx (x tiểu học)",
+    "Quần đùi 269K · Áo 319K · Set đùi 499K · Set lửng 529K · Set loe 599K"
+  ],
+  "18441725155196845_1.jpg": [
+    "Giày Tập 5 Ngón Đế Mỏng Bám Sàn (Squat / RDL)",
+    "Giày 5 ngón đế mỏng",
+    "5xx",
+    "5xxK"
+  ],
+  "1EX-CjpMmLXhFusK6OJ7nlm2k8LwOxGnB=w1200": [
+    "‼️ 540k ‼️",
+    "Giày tập 5 ngón",
+    "540k",
+    "540K"
+  ],
+  "m01_01.jpg": [
+    "Đồ Tập Mã Cao Cấp",
+    "Set đồ tập cao cấp",
+    "Set 6xx",
+    "Set 6xxK"
+  ],
+  "18046892240656324_1.jpg": [
+    "Suit hai dây mới",
+    "Jumpsuit hai dây",
+    "399k",
+    "399K"
+  ],
+  "17918773479583607_1.jpg": [
+    "Set áo trễ vai quần lửng hot",
+    "Áo trễ vai + quần lửng",
+    "Set 529k (Áo 299k · Quần 309k)",
+    "Set 529K · Áo 299K · Quần 309K"
+  ],
+  "18124666841067548_1.jpg": [
+    "Set Noel vibe",
+    "Bộ sưu tập Noel",
+    "từ 2xx",
+    "Từ 2xxK"
+  ],
+  "18104669387408191_1.jpg": [
+    "Quần Tập Ống Loe (Flare)",
+    "Quần tập ống loe",
+    "279k (mua 2sp giảm 10k/sp)",
+    "279K"
+  ],
+  "18163971352519152_1.jpg": [
+    "Set áo ngắn tay + quần đùi",
+    "Áo ngắn tay + quần đùi",
+    "Set 309k (Áo 199k · Quần 180k)",
+    "Set 309K · Áo 199K · Quần 180K"
+  ],
+  "18037137836855290_1.jpg": [
+    "Set áo yếm + quần đùi",
+    "Áo yếm + quần đùi",
+    "Nhắn check giá",
+    "Hỏi giá"
+  ],
+  "18023109230970766_1.jpg": [
+    "Giày Tập 5 Ngón Đi Nhẹ Bám Sàn (Gym / Pilates / Yoga)",
+    "Giày 5 ngón tập Pilates",
+    "5xx",
+    "5xxK"
+  ],
+  "18137532769786336_1.jpg": [
+    "Suit hở lưng (hàng không logo)",
+    "Jumpsuit hở lưng không logo",
+    "CHỈ 269K",
+    "269K"
+  ],
+  "18069421565548460_1.jpg": [
+    "Quần Bo Viền Nâng Mông Dệt Seamless (Đùi & Dài)",
+    "Quần seamless bo viền",
+    "Đùi 180k · Dài 190k",
+    "Đùi 180K · Dài 190K"
+  ],
+  "18143680219640108_1.jpg": [
+    "Suit Tập 2 Phiên Bản (Không Logo / Có Logo)",
+    "Jumpsuit có logo / không logo",
+    "Không logo 289\nCó logo 389",
+    "Không logo 289K · Có logo 389K"
+  ],
+  "17920758003517978_1.jpg": [
+    "Set áo yếm hot hit",
+    "Set áo yếm",
+    "350k",
+    "350K"
+  ]
+};
+
+  function prepareProduct(p) {
+    const key = p.images?.[0]?.split("/").pop();
+    const entry = catalogLabels[key];
+    const raw = p.priceText || String(p.price || "");
+    if (entry && p.name === entry[0]) {
+      p.name = entry[1];
+      if (!p.description) p.description = entry[0];
     }
-    return `~${num}k`;
+    p.category = p.category.trim();
+    p.tier = (p.tier || "").replace(/^Mã cao cấp$/i, "Cao cấp");
+    if (p.name === "Quần đùi da báo") p.category = "Quần tập";
+    p.categories = [p.category];
+    if (p.name === "Bra tập 39 màu") p.categories.push("Áo tập");
+    if (p.name === "Áo yếm 2 lớp + quần nơ") p.categories.push("Set đồ tập");
+    p.displayPrice = entry && raw === entry[2] ? entry[3] :
+      raw.replace(/\b(\d{2,3}|\dxx)(?:000|[.,]000)?\s*[kKđ₫]?\b/gi,
+        (all, n) => n.toLowerCase() + "K" + (all.endsWith(" ") ? " " : "")) || "Hỏi giá";
+    p.offers = p.displayPrice.split(" · ").flatMap(label => {
+      const match = label.match(/(\d+|\dxx)K/i);
+      return match ? [{label, amount:Number(match[1].replace(/xx/i,"00"))}] : [];
+    });
+    return p;
   }
 
-  function parsePriceNumber(val) {
-    if (typeof val === "number") return val;
-    const raw = String(val || "").toLowerCase();
-    const xxMatch = raw.match(/(\d)\s*xx/);
-    if (xxMatch) return Number(xxMatch[1]) * 100000;
-    const cleaned = raw.replace(/[^\d]/g, "");
-    const n = Number(cleaned);
-    if (!Number.isFinite(n) || n === 0) return 0;
+  function parsePriceNumber(value) {
+    const match = String(value || "").match(/\dxx|\d{2,}/i);
+    if (!match) return 0;
+    const n = Number(match[0].replace(/xx/i,"00"));
     return n < 2000 ? n * 1000 : n;
+  }
+
+  function formatPrice(p) { return p.displayPrice || "Hỏi giá"; }
+  function matchingOffers(p) {
+    if (!state.band) return p.offers;
+    const [low, high] = state.band.split("-").map(Number);
+    return p.offers.filter(o => o.amount >= low && o.amount < high);
+  }
+  function cardPrice(p) {
+    const offers = matchingOffers(p);
+    if (!offers.length) return formatPrice(p);
+    if (p.offers.length === 1) return offers[0].label;
+    if (offers.length === 1) return offers[0].label;
+    const sets = offers.filter(o => o.label.startsWith("Set"));
+    const pieces = offers.filter(o => !o.label.startsWith("Set"));
+    const min = list => Math.min(...list.map(o => o.amount));
+    if (sets.length && pieces.length) {
+      return "Set " + (sets.length > 1 ? "từ " : "") + min(sets) + "K\nLẻ từ " + min(pieces) + "K";
+    }
+    if (sets.length > 1) return "Set từ " + min(sets) + "K";
+    return offers.map(o => o.label).join("\n");
+  }
+  function sortPrice(p) {
+    return Math.min(...matchingOffers(p).map(o => o.amount));
   }
 
   function isAvailableStatus(status) {
@@ -195,8 +358,10 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      const ok = document.execCommand("copy");
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
       document.body.removeChild(ta);
+      if (!ok) window.prompt("Cậu sao chép tin này rồi gửi shop nhé", text);
       return ok;
     }
   }
@@ -204,8 +369,8 @@
   // Render Header & Social Channels
   function applyBranding(settings = {}) {
     const shopName = settings.shopName || CFG.shopName || "Soft Move Studio";
-    const shopTagline = settings.shopTagline || CFG.shopTagline || "";
-    const priceBanner = settings.priceBannerText || CFG.priceBannerText || "";
+    const shopTagline = (settings.shopTagline || CFG.shopTagline || "").split("·").slice(0,2).join("·").replace(" đồ tập gymwear","");
+    const priceBanner = "Giá tham khảo · Thả tim để lưu mẫu yêu thích.";
     const avatarUrl = settings.shopAvatarUrl || CFG.shopAvatarUrl || "";
 
     document.title = `${shopName} — Catalog Order Đồ Tập`;
@@ -310,7 +475,7 @@
           <line x1="16" y1="13" x2="8" y2="13"></line>
           <line x1="16" y1="17" x2="8" y2="17"></line>
         </svg>
-        <span>Lưu ý Order &amp; Bảo quản</span>
+        <span>Lưu ý</span>
       </button>`);
 
     bar.innerHTML = items.join("");
@@ -368,12 +533,13 @@
   function getFilteredProducts() {
     const q = removeAccents(state.search.trim());
     let list = state.products.filter((item) => {
-      if (state.category !== "Tất cả" && item.category !== state.category) {
+      if (state.category !== "Tất cả" && !item.categories.includes(state.category)) {
         return false;
       }
       if (state.onlyAvailable && !isAvailableStatus(item.status)) {
         return false;
       }
+      if (state.band && !matchingOffers(item).length) return false;
       if (!q) return true;
       const haystack = removeAccents(
         `${item.code} ${item.name} ${item.category} ${item.tier || ""} ${item.colors} ${item.description}`
@@ -381,14 +547,12 @@
       return haystack.includes(q);
     });
 
-    if (state.sort === "price-asc") {
-      list = [...list].sort(
-        (a, b) => parsePriceNumber(a.price) - parsePriceNumber(b.price)
-      );
-    } else if (state.sort === "price-desc") {
-      list = [...list].sort(
-        (a, b) => parsePriceNumber(b.price) - parsePriceNumber(a.price)
-      );
+    if (state.sort !== "newest") {
+      list.sort((a,b) => {
+        const x = sortPrice(a), y = sortPrice(b);
+        if (!isFinite(x) || !isFinite(y)) return x - y;
+        return state.sort === "price-asc" ? x - y : y - x;
+      });
     }
     return list;
   }
@@ -398,7 +562,7 @@
     const countEl = document.getElementById("resultCount");
     const items = getFilteredProducts();
 
-    countEl.textContent = `Hiển thị ${items.length} / ${state.products.length} mẫu`;
+    countEl.textContent = `${items.length}/${state.products.length} mẫu`;
 
     if (!items.length) {
       grid.innerHTML = `
@@ -412,6 +576,7 @@
         state.category = "Tất cả";
         state.search = "";
         state.onlyAvailable = false;
+        state.band = document.getElementById("priceBand").value = "";
         document.getElementById("searchInput").value = "";
         document.getElementById("searchClearBtn").classList.remove("visible");
         document.getElementById("onlyAvailableToggle").checked = false;
@@ -430,7 +595,6 @@
         <article class="product-card" data-code="${item.code}" tabindex="0" aria-label="${item.name}">
           <div class="card-media">
             <img src="${thumb}" alt="${item.name}" loading="lazy" />
-            <span class="card-code">#${item.code}</span>
             <button
               type="button"
               class="card-save-btn ${saved ? "saved" : ""}"
@@ -455,8 +619,8 @@
             <h3 class="card-title">${item.name}</h3>
             ${item.colors ? `<div class="card-colors">${item.colors}</div>` : ""}
             <div class="card-price-row">
-              <span class="card-price">${formatPrice(item)}</span>
-              <span class="card-price-ref">tham khảo</span>
+              <span class="card-price">${cardPrice(item)}</span>
+
             </div>
           </div>
         </article>`;
@@ -489,10 +653,10 @@
     const idx = state.savedCodes.indexOf(code);
     if (idx >= 0) {
       state.savedCodes.splice(idx, 1);
-      showToast(`Đã bỏ lưu mẫu #${code}`);
+      showToast(`Đã bỏ lưu mẫu`);
     } else {
       state.savedCodes.push(code);
-      showToast(`Đã lưu mẫu #${code} để nhắn hỏi shop`);
+      showToast(`Đã lưu mẫu để nhắn hỏi shop`);
     }
     persistSavedCodes();
     updateSavedFab();
@@ -528,7 +692,7 @@
       <div class="saved-item">
         <img src="${(item.images && item.images[0]) || ""}" alt="${item.name}" />
         <div class="saved-item-info">
-          <div class="saved-item-title">#${item.code} · ${item.name}</div>
+          <div class="saved-item-title">${item.name}</div>
           <div class="saved-item-meta">${formatPrice(item)} (tham khảo)</div>
         </div>
         <button type="button" class="saved-remove" data-remove="${item.code}" aria-label="Xóa khỏi danh sách">
@@ -567,14 +731,23 @@
     });
   }
 
+  function productText(product, index = 0) {
+    const link = product.images?.[index] || product.threadsUrl || "";
+    return [product.name, link].filter(Boolean).join("\n");
+  }
+
+  function inquiry(product) {
+    return "Shop tư vấn giá và size mẫu này giúp em nhé!\n" + productText(product, state.galleryIdx);
+  }
+
   async function copyAllSavedMessage() {
     const items = state.savedCodes
       .map((code) => state.products.find((p) => p.code === code))
       .filter(Boolean);
     if (!items.length) return;
-    const lines = items.map((p) => `- #${p.code}: ${p.name} (${formatPrice(p)})`);
-    const msg = `Chào shop, mình muốn hỏi giá chuẩn & tư vấn size mấy mẫu đồ tập này ạ:\n${lines.join("\n")}`;
-    await copyText(msg);
+    const lines = items.map((p) => productText(p));
+    const msg = `Shop tư vấn giá và size các mẫu này giúp em nhé!\n${lines.join("\n\n")}`;
+    if (!(await copyText(msg))) return;
     showToast("Đã copy danh sách mẫu! Giờ cậu chỉ cần Dán vào tin nhắn gửi shop.");
   }
 
@@ -583,7 +756,6 @@
     state.activeProduct = item;
     state.galleryIdx = 0;
 
-    document.getElementById("modalCode").textContent = `#${item.code}`;
     document.getElementById("modalCat").textContent = item.category || "Đồ tập";
     const tierEl = document.getElementById("modalTier");
     if (tierEl) tierEl.textContent = item.tier || "";
@@ -592,7 +764,7 @@
     statusEl.className = `status-pill ${statusClass(item.status)}`;
 
     document.getElementById("modalTitle").textContent = item.name;
-    document.getElementById("modalPrice").textContent = formatPrice(item);
+    document.getElementById("modalPrice").textContent = formatPrice(item).replaceAll(" · ", "\n");
     document.getElementById("modalColors").textContent = item.colors || "Nhắn shop xem bảng màu";
     document.getElementById("modalSizes").textContent = item.sizes || "XS · S · M · L";
     document.getElementById("modalDesc").textContent =
@@ -611,7 +783,7 @@
 
     document.getElementById("productModal").classList.add("open");
     document.body.style.overflow = "hidden";
-    history.replaceState(null, "", `#${item.code}`);
+
   }
 
   function closeProductModal() {
@@ -672,9 +844,9 @@
     container.querySelectorAll("[data-order-ch]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const ch = list.find((x) => x.key === btn.dataset.orderCh);
-        const msg = `Chào shop, mình muốn hỏi giá chuẩn & size mẫu #${item.code} (${item.name}) ạ!`;
-        await copyText(msg);
-        showToast(`Đã copy mã #${item.code} — Dán vào tin nhắn ${ch.label.replace("Nhắn ", "")} gửi shop nhé!`);
+        const msg = inquiry(item);
+        if (!(await copyText(msg))) return;
+        showToast(`Đã sao chép tin hỏi mẫu — Dán vào tin nhắn ${ch.label.replace("Nhắn ", "")} gửi shop nhé!`);
         setTimeout(() => {
           window.open(ch.url, "_blank", "noopener,noreferrer");
         }, 350);
@@ -797,7 +969,7 @@
     const sheetId = (CFG.GOOGLE_SHEET_ID || "").trim();
 
     if (!apiUrl && !sheetId) {
-      state.products = DEMO_PRODUCTS;
+      state.products = [];
       onProductsReady();
       return;
     }
@@ -852,28 +1024,29 @@
 
       state.products = normalized;
       if (settings && Object.keys(settings).length) applyBranding(settings);
-      localStorage.setItem(
+      try { localStorage.setItem(
         "emantapgym_catalog_cache",
         JSON.stringify({ items: normalized, settings })
-      );
+      ); } catch {}
       onProductsReady();
     } catch (err) {
       console.warn("Không tải được dữ liệu từ Google Sheet, dùng dữ liệu mẫu:", err);
       if (!state.products.length) {
-        state.products = DEMO_PRODUCTS;
-        onProductsReady();
+        document.getElementById("catalogGrid").textContent = "Chưa tải được mẫu. Cậu tải lại trang nhé.";
+        document.getElementById("resultCount").textContent = "";
       }
     }
   }
 
   function onProductsReady() {
+    state.products.forEach(prepareProduct);
     renderCategories();
     renderGrid();
     updateSavedFab();
 
     // Open product directly if URL has #M01 hash
     const hashCode = location.hash.replace(/^#/, "").trim();
-    if (hashCode) {
+    if (hashCode && !state.activeProduct) {
       const match = state.products.find(
         (p) => p.code.toLowerCase() === hashCode.toLowerCase()
       );
@@ -883,6 +1056,10 @@
 
   // Event Bindings
   function bindEvents() {
+    document.getElementById("priceBand").addEventListener("change", e => {
+      state.band = e.target.value;
+      renderGrid();
+    });
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("searchClearBtn");
     searchInput.addEventListener("input", () => {
@@ -931,8 +1108,8 @@
     document.getElementById("modalCopyBtn").addEventListener("click", async () => {
       if (!state.activeProduct) return;
       const p = state.activeProduct;
-      await copyText(`#${p.code} - ${p.name} (${formatPrice(p)} tham khảo)`);
-      showToast(`Đã copy mã #${p.code} để gửi shop!`);
+      if (!(await copyText(inquiry(p)))) return;
+      showToast(`Đã sao chép tin hỏi mẫu. Dán vào tin nhắn gửi shop nhé!`);
     });
 
     // Saved Drawer controls

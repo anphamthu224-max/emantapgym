@@ -19,8 +19,7 @@ window.SHOP_CONFIG = {
   shopAvatarUrl: "",
 
   // 3. Ghi chú giá tham khảo (hiện ở banner đầu trang & trong từng sản phẩm)
-  priceBannerText:
-    "Tất cả giá trên web đều là giá tham khảo, có thể thay đổi nhẹ theo tỷ giá tệ & thời điểm order. Shop đi làm văn phòng nên có lúc rep hơi chậm — cậu cứ xem mẫu, lưu mã rồi nhắn 1 tin để shop báo giá chuẩn & tư vấn size nha!",
+  priceBannerText: "Thả tim để lưu mẫu. Mở mẫu, chọn ảnh rồi nhắn shop để hỏi giá và size nhé!",
   priceDetailNote:
     "Giá tham khảo (có thể thay đổi theo tỷ giá tệ & thời điểm order). Nhắn shop báo giá lẻ từng món hoặc cả set.",
 
@@ -41,7 +40,7 @@ window.SHOP_CONFIG = {
     facebook: {
       // Khi nào mở bán trên Facebook, đổi enabled thành true (hoặc bật ngay trong tab CaiDat của Google Sheet)
       enabled: false,
-      showComingSoon: true,
+      showComingSoon: false,
       label: "Facebook",
       handle: "Facebook Page",
       url: "https://m.me/your_facebook_page",
