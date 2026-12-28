@@ -1337,6 +1337,7 @@ a {
 #resultCount {margin-left:auto;order:3}
 #priceBand {height:36px; color:var(--blush-deep);font-weight:600}
 .card-price {font-size:15px}
+.card-price .retail-price {font-size:17px;font-weight:800}
 .card-price-row {padding-top:3px}
 @media(max-width:639px){
   .catalog-meta {padding:9px 0;gap:7px;font-size:11.5px}

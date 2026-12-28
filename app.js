@@ -475,6 +475,11 @@
     if (sets.length === offers.length) return "Set từ " + min(sets) + "K";
     return offers.map(o => o.label).join("\n");
   }
+  function cardPriceHtml(item) {
+    const price = escapeText(cardPrice(item));
+    return price.replace(/^(Lẻ từ [^\n]+)(?=\nSet )/, '<strong class="retail-price">$1</strong>');
+  }
+
   function sortPrice(p) {
     return Math.min(...matchingOffers(p).map(o => o.amount));
   }
@@ -790,7 +795,7 @@
             <h3 class="card-title">${escapeText(item.name)}</h3>
             ${item.colors ? `<div class="card-colors">${item.colors}</div>` : ""}
             <div class="card-price-row">
-              <span class="card-price">${escapeText(cardPrice(item))}</span>
+              <span class="card-price">${cardPriceHtml(item)}</span>
 
             </div>
           </div>

@@ -21,8 +21,8 @@ const sandbox = {
 };
 const end = js.lastIndexOf("  applyBranding();");
 assert(end > 0);
-vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText,setDetails});})();", sandbox);
-const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,sheetRows,escapeText,setDetails} = sandbox.window;
+vm.runInNewContext(js.slice(0,end) + "Object.assign(window,{catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,cardPriceHtml,sheetRows,escapeText,setDetails});})();", sandbox);
+const {catalogLabels,prepareProduct,fetchFromGoogleSheetDirect,state,getFilteredProducts,cardPrice,cardPriceHtml,sheetRows,escapeText,setDetails} = sandbox.window;
 const labels = Object.entries(catalogLabels);
 for (const [key,[name,title,priceText,price]] of labels) {
   const p = prepareProduct({name,priceText,images:[key],category:"Set đồ tập"});
@@ -106,3 +106,6 @@ assert.equal(cardTest("Hỏi giá"),"Hỏi giá");
 assert.equal(cardTest("Áo 199K khi mua set 399K"),"Áo 199K khi mua set 399K");
 assert.equal(setDetails({...example,categories:["Áo tập"],offers:[]}).description,example.description);
 assert.equal(setDetails({...example,displayPrice:"Hỏi shop để chọn set"}).price,"Hỏi shop để chọn set");
+
+assert.equal(cardPriceHtml(example), '<strong class="retail-price">Lẻ từ 180K</strong>\nSet 309K');
+assert.equal(cardPriceHtml(prepareProduct({name:"Áo tập",category:"Áo tập",priceText:"199K"})), "199K");
