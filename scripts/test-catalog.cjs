@@ -41,7 +41,7 @@ for (const [key,[name,title,priceText,price]] of labels) {
     assert.equal(p.description,caption);
     if (changes.priceText) {
       state.band="0-200";
-      assert.equal(cardPrice(p),exact);
+      assert.equal(cardPrice(p),"Lẻ từ 199K\nSet 399K");
       state.band="";
     }
   }
@@ -97,6 +97,12 @@ const example = prepareProduct({name:"Set mùa hè",category:"Set đồ tập",p
 const preview = setDetails(example);
 assert.equal(preview.price, "Quần 180k\nÁo 199k\nSet 309k");
 assert.equal(preview.description, "Quần 180K\nÁo 199K\nSet 309K\nGiảm 10K khi mua 2 set");
-assert.equal(cardPrice(example), "Set 309k (Áo 199k · Quần 180k)");
+state.band="";
+assert.equal(cardPrice(example), "Lẻ từ 180K\nSet 309K");
+const cardTest = priceText => cardPrice(prepareProduct({name:"Set",category:"Set đồ tập",priceText}));
+assert.equal(cardTest("Set đùi 499K · Áo 319K · Quần đùi 269K · Set loe 599K"),"Lẻ từ 269K\nSet từ 499K");
+assert.equal(cardTest("Set 350K"),"Set 350K");
+assert.equal(cardTest("Hỏi giá"),"Hỏi giá");
+assert.equal(cardTest("Áo 199K khi mua set 399K"),"Áo 199K khi mua set 399K");
 assert.equal(setDetails({...example,categories:["Áo tập"],offers:[]}).description,example.description);
 assert.equal(setDetails({...example,displayPrice:"Hỏi shop để chọn set"}).price,"Hỏi shop để chọn set");

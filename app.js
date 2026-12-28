@@ -439,23 +439,40 @@
     return {price:detailPrice,description:ordered};
   }
 
-  function matchingOffers(p) {
-    if (!state.band) return p.offers;
-    const [low, high] = state.band.split("-").map(Number);
-    return p.offers.filter(o => o.amount >= low && o.amount < high);
-  }
-  function cardPrice(p) {
-    const offers = matchingOffers(p);
-    if (p.manualPrice || !offers.length) return formatPrice(p);
-    if (p.offers.length === 1) return offers[0].label;
-    if (offers.length === 1) return offers[0].label;
-    const sets = offers.filter(o => o.label.startsWith("Set"));
-    const pieces = offers.filter(o => !o.label.startsWith("Set"));
-    const min = list => Math.min(...list.map(o => o.amount));
-    if (sets.length && pieces.length) {
-      return "Set " + (sets.length > 1 ? "từ " : "") + min(sets) + "K\nLẻ từ " + min(pieces) + "K";
+  function catalogOffers(p) {
+    if (!p.manualPrice && /^Set \dxxK$/i.test(p.displayPrice)) {
+      const lines = setDetails(p).price.split("\n");
+      if (lines.length > 1) {
+        return lines.map(label => ({
+          label, amount:parsePriceNumber(label)/1000,
+          part:/^(?:cả )?set /i.test(label) ? "Set" : "Lẻ"
+        }));
+      }
     }
-    if (sets.length > 1) return "Set từ " + min(sets) + "K";
+    return p.offers;
+  }
+
+  function matchingOffers(p) {
+    const offers = catalogOffers(p);
+    if (!state.band) return offers;
+    const [low, high] = state.band.split("-").map(Number);
+    return offers.filter(o => o.amount >= low && o.amount < high);
+  }
+
+  function cardPrice(p) {
+    const offers = p.manualPrice ? p.offers : matchingOffers(p);
+    const sets = offers.filter(o => o.part.startsWith("Set"));
+    const pieces = offers.filter(o => o.part && !o.part.startsWith("Set"));
+    const min = list => Math.min(...list.map(o => o.amount));
+    // Only summarize explicit prices. Keep custom terms and estimates intact.
+    if (sets.length && pieces.length && sets.length + pieces.length === offers.length &&
+        offers.every(o=>!/[x~]/i.test(o.label)) &&
+        !(p.manualPrice && /giảm|khi |mua |cọc|ship|ưu đãi|%|đơn |khách |tặng/i.test(p.displayPrice))) {
+      return "Lẻ từ " + min(pieces) + "K\nSet " + (sets.length > 1 ? "từ " : "") + min(sets) + "K";
+    }
+    if (p.manualPrice || !offers.length) return formatPrice(p);
+    if (offers.length === 1) return offers[0].label;
+    if (sets.length === offers.length) return "Set từ " + min(sets) + "K";
     return offers.map(o => o.label).join("\n");
   }
   function sortPrice(p) {
