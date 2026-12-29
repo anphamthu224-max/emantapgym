@@ -1374,3 +1374,15 @@ a {
   white-space:pre-line;
 }
 .card-title,.saved-item-title {display:block;overflow:visible;-webkit-line-clamp:unset}
+
+.shop-location .stock-link {
+  min-height: 40px;
+  margin-left: 10px;
+  padding: 7px 13px;
+  gap: 5px;
+  border-color: var(--blush-border);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
